@@ -8,7 +8,6 @@ import "@/styles/global.css";
 type Props = {
   title?: string;
   author?: string;
-  profile?: string;
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
@@ -21,7 +20,6 @@ type Props = {
 const {
   title = SITE.title,
   author = SITE.author,
-  profile = SITE.profile,
   description = SITE.desc,
   ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
   canonicalURL = new URL(Astro.url.pathname, Astro.url),
@@ -34,6 +32,21 @@ const {
 const socialImageURL = new URL(ogImage, Astro.url);
 const isPost = !!pubDatetime;
 const ogLocale = (SITE.lang as string) === "de" ? "de_DE" : "en_US";
+
+// Same @id as the Person node on itpeters.com, so the blog author and the
+// company founder are one person for search engines. Every post is by Lars.
+const lars = {
+  "@type": "Person",
+  "@id": "https://itpeters.com/#lars-peters",
+  name: SITE.author,
+  url: SITE.profile,
+  sameAs: [
+    "https://itpeters.com/profil/",
+    "https://www.linkedin.com/in/itpeters/",
+    "https://github.com/lape",
+    "https://ruby.social/@lape",
+  ],
+};
 
 const structuredData = isPost
   ? {
@@ -48,18 +61,8 @@ const structuredData = isPost
       image: socialImageURL.toString(),
       datePublished: pubDatetime!.toISOString(),
       ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-      author: [
-        {
-          "@type": "Person",
-          name: author,
-          ...(profile && { url: profile }),
-        },
-      ],
-      publisher: {
-        "@type": "Person",
-        name: SITE.author,
-        url: SITE.profile,
-      },
+      author: [lars],
+      publisher: lars,
     }
   : null;
 ---
